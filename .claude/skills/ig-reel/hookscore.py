@@ -36,7 +36,49 @@ import re
 import statistics
 import sys
 
-WORD_RE = re.compile(r"[A-Za-z0-9$%'’-]+")
+WORD_RE = re.compile(r"[A-Za-z0-9$%'’\-가-힣]+")
+HANGUL_RE = re.compile(r"[가-힣]")
+MBTI_RE = re.compile(r"(?<![A-Za-z])[EI][NS][TF][JP](?![A-Za-z])", re.IGNORECASE)
+KO_NUMBER_RE = re.compile(
+    r"\d[\d,]*(?:\.\d+)?\s?(?:만\s?원|억|원|%|퍼센트|배|시간|분|초|일|주|개월|달|년|살|번|명|개|위|kg|cm)"
+    r"|(?<![가-힣])(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|스무)\s?(?:번|명|살|달|시간|개|가지|마디)")
+
+# ---- Korean ----------------------------------------------------------------
+# Korean is agglutinative: "헤어졌는데" carries the stake inside one word, so
+# these are matched as stems inside each 어절, not as whole tokens.
+KO_STAKES = [
+    "절대", "아무도", "아무것도", "몰랐", "모르", "실수", "후회", "망했", "망함", "망치",
+    "잃", "날렸", "손해", "틀렸", "틀린", "최악", "버렸", "그만", "하지 마", "하지마",
+    "말고", "대신", "비밀", "진짜", "사실은", "솔직히 말", "경고", "위험", "속았", "거짓",
+    "는데", "지만", "인데", "근데", "하필", "결국", "아직", "이미", "벌써", "없이", "뿐",
+    "공짜", "무료", "차였", "차인", "헤어지", "헤어졌", "이별", "싸우", "싸웠", "싸움",
+    "바람", "읽씹", "안읽씹", "권태기", "질투", "고백", "썸", "집착", "서운", "삐졌", "삐짐",
+    "레드플래그", "손절", "환승", "재회", "궁합", "상극", "찰떡",
+]
+KO_NEGATION_RE = re.compile(r"(?:^|\s)(?:안|못)\s|않|못하|없[다어었는]|아니")
+KO_WEAK_OPENERS = [
+    "안녕", "여러분", "오늘은", "오늘 영상", "이번 영상", "자 ", "음", "어 ", "그래서",
+    "혹시", "솔직히", "그냥", "일단", "다들", "구독",
+]
+KO_IMPERATIVE_RE = re.compile(r"(?:해|봐|마|줘|와|가|둬|라|세요|십시오|하자|보자)[.!?]?\s*$|^[^ ]+(?:지 마|하지마)")
+KO_YOU_RE = re.compile(r"(?:^|\s)(?:너|니가|네가|너의|너한테|당신|여러분|자기|자기야|님)")
+KO_ME_RE = re.compile(r"(?:^|\s)(?:나|내가|내|나는|난|저|제가|저는|전|우리|우린)(?:\s|$|[가-힣])")
+
+
+def is_korean(text):
+    return len(HANGUL_RE.findall(text)) >= max(3, len(re.sub(r"\s", "", text)) * 0.3)
+
+
+def ko_stake_hits(text):
+    hits = [s for s in KO_STAKES if s in text]
+    if KO_NEGATION_RE.search(text):
+        hits.append("부정(안/못/없)")
+    return sorted(set(hits))
+
+
+def ko_token_has_payload(token):
+    return (any(s in token for s in KO_STAKES) or bool(re.search(r"\d", token))
+            or bool(MBTI_RE.search(token)))
 NUMBER_RE = re.compile(
     r"\$\s?\d[\d,]*(?:\.\d+)?"                       # money, whole
     r"|\b\d[\d,]*(?:\.\d+)?\s?"                      # a figure, with or
@@ -102,6 +144,12 @@ DEALBREAKERS = [
      "Video preamble. Delete it and open on the payoff."),
     (re.compile(r"(?i)^\s*(?:hey |hi |what'?s up |welcome )"),
      "Greeting. Nobody came to the feed to be greeted."),
+    (re.compile(r"^\s*(?:안녕하세요|안녕|여러분 안녕)"),
+     "인사로 시작. 피드에 인사 받으러 온 사람은 없어요. 결론 문장부터 시작하세요."),
+    (re.compile(r"(?:이번|오늘) 영상(?:에서는|은)|보여\s?드릴게요|알려\s?드릴게요|알아보겠습니다|소개해\s?드릴게요"),
+     "영상 예고 멘트. 지워버리고 결론부터 말하세요."),
+    (re.compile(r"^\s*(?:스크롤 멈춰|넘기지 마)"),
+     "\"스크롤 멈춰\"로 시작. 주의를 달라고 하는 건 아직 못 끌었다는 뜻이에요."),
     (HASHTAG_RE,
      "Hashtag in the hook. Hashtags belong at the bottom of the caption, if anywhere."),
     (EMOJI_RE,
@@ -210,17 +258,99 @@ def check_address(text):
     return 35.0, "third person, nobody in the room"
 
 
+def ko_check_length(text):
+    """Korean is timed by syllables, not words: ~6 syllables a second spoken."""
+    eojeol = text.split()
+    syl = len(HANGUL_RE.findall(text)) + len(re.findall(r"[A-Za-z]+|\d+", text)) * 2
+    secs = syl / 6.0
+    if 1.2 <= secs <= 3.5:
+        score = 100.0
+    elif secs < 1.2:
+        score = clamp(100 - (1.2 - secs) * 60)
+    else:
+        score = clamp(100 - (secs - 3.5) * 25)
+    chars = len(text.strip())
+    if chars > 40:                       # two lines of big on-screen Hangul
+        score -= 12
+    return clamp(score), (f"{len(eojeol)}어절, {syl}음절, 말하면 ~{secs:.1f}초 "
+                          f"(1.2~3.5초 권장)")
+
+
+def ko_check_specificity(text):
+    nums = [m.strip() for m in KO_NUMBER_RE.findall(text) if m.strip()]
+    bare = [m for m in re.findall(r"\d[\d,]*", text)
+            if not any(m in n for n in nums)]
+    mbti = sorted({m.upper() for m in MBTI_RE.findall(text)})
+    latin = set(PROPER_RE.findall(text))
+    found = nums + bare + mbti + sorted(latin)
+    hits = len(found)
+    score = 15.0 if hits == 0 else clamp(45 + hits * 30)
+    return score, (f"구체적 표지 {hits}개" + (f": {', '.join(found[:4])}" if found else
+                   " - 숫자도, MBTI도, 이름도 없음"))
+
+
+def ko_check_stakes(text):
+    markers = ko_stake_hits(text)
+    if re.search(r"\d\s?(?:만\s?원|원|억)", text):
+        markers.append("금액")
+    n = len(markers)
+    score = {0: 20.0, 1: 70.0}.get(n, 100.0)
+    return clamp(score), (f"긴장 표지 {n}개" + (f": {', '.join(markers[:4])}" if markers else
+                          " - 잃을 것도, 반전도 없음"))
+
+
+def ko_check_frontload(text):
+    toks = text.split()
+    if not toks:
+        return 0.0, "empty"
+    penalty, hit = 0, None
+    head = text.lstrip()
+    for weak in KO_WEAK_OPENERS:
+        if head.startswith(weak):
+            penalty, hit = 30, weak.strip()
+            break
+    payload = next((i for i, t in enumerate(toks) if ko_token_has_payload(t)), None)
+    if payload is None:
+        base, where = 30.0, "핵심 단어가 문장 어디에도 없음"
+    elif payload <= 2:
+        base, where = 100.0, f"핵심이 {payload + 1}번째 어절"
+    elif payload <= 4:
+        base, where = 70.0, f"핵심이 {payload + 1}번째 어절, 더 앞으로"
+    else:
+        base, where = 40.0, f"핵심이 {payload + 1}번째 어절, 너무 늦음"
+    return clamp(base - penalty), where + (f"; 약한 시작 \"{hit}\"" if hit else "")
+
+
+def ko_check_address(text):
+    if KO_YOU_RE.search(text):
+        return 100.0, "시청자에게 직접 말함"
+    if KO_IMPERATIVE_RE.search(text.strip()):
+        return 90.0, "명령/권유형"
+    if KO_ME_RE.search(text) or re.search(r"(?:었|았|였|했|렸|졌|봤|됐|왔|갔|켰|썼)(?:는데|어요|어|다|죠|거든)", text):
+        return 70.0, "1인칭 경험담, 시청자 호명 없음"
+    return 35.0, "3인칭 설명, 말 거는 대상 없음"
+
+
 CHECKS = ["LENGTH", "SPECIFICITY", "STAKES", "FRONTLOAD", "ADDRESS"]
 
 
 def run(text):
-    results = {
-        "LENGTH": check_length(text),
-        "SPECIFICITY": check_specificity(text),
-        "STAKES": check_stakes(text),
-        "FRONTLOAD": check_frontload(text),
-        "ADDRESS": check_address(text),
-    }
+    if is_korean(text):
+        results = {
+            "LENGTH": ko_check_length(text),
+            "SPECIFICITY": ko_check_specificity(text),
+            "STAKES": ko_check_stakes(text),
+            "FRONTLOAD": ko_check_frontload(text),
+            "ADDRESS": ko_check_address(text),
+        }
+    else:
+        results = {
+            "LENGTH": check_length(text),
+            "SPECIFICITY": check_specificity(text),
+            "STAKES": check_stakes(text),
+            "FRONTLOAD": check_frontload(text),
+            "ADDRESS": check_address(text),
+        }
     flags = [msg for pattern, msg in DEALBREAKERS if pattern.search(text)]
     scores = [results[c][0] for c in CHECKS]
     # The weakest property caps the hook, same logic as detect.py: one bad

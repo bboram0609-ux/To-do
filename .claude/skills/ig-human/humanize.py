@@ -40,6 +40,17 @@ URL_RE = re.compile(r"https?://\S+|www\.\S+|\S+@\S+\.\S+")
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
 
 
+def lex_pattern(find):
+    """Word boundaries only on ASCII edges: Korean endings attach to the
+    word before them ("MBTI에 대해"), so a \\b there would never match."""
+    body = re.escape(find).replace(r"\ ", r"\s+")
+    left = r"\b" if re.match(r"\w", find) and find[0].isascii() else ""
+    if re.match(r"[가-힣]", find) and find[0] not in "에것라이":
+        left = r"(?<![가-힣])"          # 다양한 yes, 불다양한 no; 에/것/라/이 attach
+    right = r"\b" if re.search(r"\w$", find) and find[-1].isascii() else ""
+    return re.compile(left + body + right, re.IGNORECASE)
+
+
 def load_lexicon(path=LEX):
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
@@ -133,8 +144,7 @@ def pass_lexical(text, lex):
                      key=lambda e: len(e["find"]), reverse=True)
     for entry in entries:
         find = entry["find"]
-        pattern = re.compile(r"\b" + re.escape(find).replace(r"\ ", r"\s+") + r"\b",
-                             re.IGNORECASE)
+        pattern = lex_pattern(find)
         found = pattern.findall(text)
         if not found:
             continue

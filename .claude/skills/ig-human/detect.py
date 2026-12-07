@@ -33,11 +33,27 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LEX = os.path.join(HERE, "slop.json")
 
 SENT_RE = re.compile(r"[^.!?\n]+[.!?]*")
-WORD_RE = re.compile(r"[A-Za-z']+")
+WORD_RE = re.compile(r"[A-Za-z'가-힣]+")
+# Korean has no apostrophe contractions; its spoken register shows in the
+# endings instead (해요, 거든요, 잖아, 는데...). Counted in their place.
+KO_CASUAL = re.compile(r"(?:해요|에요|예요|어요|아요|거든|잖아|는데|던데|네요|죠|지\b|야\b|어\b|아\b|래\b|대\b|ㅋ|ㅎ|ㅠ)")
+KO_PRONOUNS = re.compile(r"(?:^|\s)(?:나|내|저|제|우리|너|니|네가|당신|여러분|자기)(?=[가-힣]{0,2}(?:\s|$|[.,!?]))")
+MBTI = re.compile(r"(?<![A-Za-z])[EI][NS][TF][JP](?![A-Za-z])", re.IGNORECASE)
 CONTRACTIONS = re.compile(r"\b\w+'(?:s|t|re|ve|ll|d|m)\b", re.IGNORECASE)
 PRONOUNS = re.compile(r"\b(i|me|my|mine|we|us|our|you|your)\b", re.IGNORECASE)
-NUMBERS = re.compile(r"\b\d[\d,.]*%?\b|\$\d")
+NUMBERS = re.compile(r"(?<![\w.])\d[\d,.]*%?|\$\d")   # "3분", "5시간" count too
 PROPER = re.compile(r"(?<![.!?]\s)(?<!^)\b[A-Z][a-z]{2,}\b", re.MULTILINE)
+
+
+def lex_pattern(find):
+    """Word boundaries only on ASCII edges: Korean endings attach to the
+    word before them ("MBTI에 대해"), so a \\b there would never match."""
+    body = re.escape(find).replace(r"\ ", r"\s+")
+    left = r"\b" if re.match(r"\w", find) and find[0].isascii() else ""
+    if re.match(r"[가-힣]", find) and find[0] not in "에것라이":
+        left = r"(?<![가-힣])"          # 다양한 yes, 불다양한 no; 에/것/라/이 attach
+    right = r"\b" if re.search(r"\w$", find) and find[-1].isascii() else ""
+    return re.compile(left + body + right, re.IGNORECASE)
 
 
 def clamp(n):
@@ -76,7 +92,8 @@ def check_specificity(text):
     if len(w) < 25:
         return 50.0, "too short to judge"
     per100 = 100 / len(w)
-    hits = len(NUMBERS.findall(text)) + len(set(PROPER.findall(text)))
+    hits = (len(NUMBERS.findall(text)) + len(set(PROPER.findall(text)))
+            + len(MBTI.findall(text)))
     density = hits * per100
     score = scale(density, human=6.0, machine=0.5)
     return score, f"{hits} concrete markers, {density:.1f} per 100 words (want 4+)"
@@ -89,8 +106,7 @@ def check_slop(text, lex):
         return 50.0, "empty"
     hits, found = 0, []
     for entry in lex["words"] + lex["phrases"]:
-        pattern = re.compile(r"\b" + re.escape(entry["find"]).replace(r"\ ", r"\s+") + r"\b",
-                             re.IGNORECASE)
+        pattern = lex_pattern(entry["find"])
         n = len(pattern.findall(text))
         if n:
             hits += n
@@ -124,8 +140,8 @@ def check_voice(text, lex):
     if len(w) < 25:
         return 50.0, "too short to judge"
     per100 = 100 / len(w)
-    contractions = len(CONTRACTIONS.findall(text)) * per100
-    person = len(PRONOUNS.findall(text)) * per100
+    contractions = (len(CONTRACTIONS.findall(text)) + len(KO_CASUAL.findall(text))) * per100
+    person = (len(PRONOUNS.findall(text)) + len(KO_PRONOUNS.findall(text))) * per100
     tells = 0
     names = []
     for s in lex["structures"]:

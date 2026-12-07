@@ -27,6 +27,13 @@ vocabulary that only shows up in captions and voiceovers. It is meant to be
 edited. If the user has a word they always use that the lexicon strips, take it
 out of the file.
 
+
+**Korean.** `slop.json` carries a Korean block (family `ko`, structures `ko-*`):
+다양한, 결론적으로, ~것이 중요합니다, ~에 대해 알아보겠습니다 and friends are
+replaced with spoken Korean; "단순히 X가 아니라 Y", "그렇다면 ~일까요?",
+"놓치지 마세요" and 합니다체 are flagged for rewrite. `detect.py` counts 어절,
+spoken endings (해요, 거든요, 잖아) and Korean pronouns for the voice check.
+
 ## Why this matters more on Instagram than it looks
 
 Captions are short and scripts get said out loud. A written-sounding line in a
