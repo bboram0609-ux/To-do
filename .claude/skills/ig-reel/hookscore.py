@@ -324,6 +324,11 @@ def ko_check_frontload(text):
 def ko_check_address(text):
     if KO_YOU_RE.search(text):
         return 100.0, "시청자에게 직접 말함"
+    first = " ".join(text.split()[:2])
+    if MBTI_RE.search(first):
+        # Naming a type up front speaks straight to every viewer of that type:
+        # on an MBTI account it does the job "you" does elsewhere.
+        return 95.0, "앞부분에서 유형 호명 (그 유형 시청자에게 말 거는 효과)"
     if KO_IMPERATIVE_RE.search(text.strip()):
         return 90.0, "명령/권유형"
     if KO_ME_RE.search(text) or re.search(r"(?:었|았|였|했|렸|졌|봤|됐|왔|갔|켰|썼)(?:는데|어요|어|다|죠|거든)", text):
