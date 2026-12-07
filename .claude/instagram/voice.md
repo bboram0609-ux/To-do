@@ -1,67 +1,110 @@
-# voice.md
+# voice.md · 찰떡커플
 
-Copy this to `~/.claude/instagram/voice.md` and fill it in. Every skill in the
-pack reads it. Ten minutes here is the difference between scripts you shoot and
-scripts you rewrite.
+모든 ig-* 스킬이 이 파일을 읽어요. 클라우드 세션에서는 `~/.claude/instagram/voice.md`가
+세션마다 사라지니, 이 저장소의 `.claude/instagram/voice.md`가 원본이에요.
 
-If you would rather not fill it in by hand, send Claude three of your own reels
-or captions and say "write my voice.md from these". That works better than
-guessing at the answers.
-
-This file matters more on Instagram than anywhere else, because you have to say
-the words out loud. A line you would never say is not a draft, it is a retake.
+출처: 노션 '찰떡커플 운영 시트', '업로드 관리', '아이디어 뱅크' (2026-12-07에 읽음).
+`(추정)`이 붙은 줄은 노션에서 확인하지 못한 부분이라 운영자가 고쳐 줘야 해요.
 
 ---
 
 ## Who I am
 
-- **Name:**
-- **Handle:**
-- **What I do, in one sentence:**
-- **Who I am talking to:** (be specific: "photographers charging under $2,000",
-  not "creatives")
-- **What I sell:**
+- **계정:** 찰떡커플
+- **핸들:** (미기재)
+- **한 문장 소개:** MBTI·오행(사주) 궁합을 커플 상황극으로 보여 주는 계정. "최악의 궁합?"으로
+  열고 결말에서 "찰떡"으로 뒤집는다.
+- **누구에게 말하나:** 연애 중이거나 썸 타는 20~30대. MBTI·사주 궁합을 재미로 보고,
+  애인을 태그해서 "이거 우리잖아" 하는 사람들. (추정)
+- **파는 것:** 지금은 없음. 팬층과 팔로우를 쌓는 단계. '팔자 커플'의 "나는 무슨 팔자?" 댓글을
+  나중에 오행 상담 수요로 연결할 계획이 있음.
+- **채널:** 인스타 릴스 → 같은 영상을 유튜브 쇼츠에도 업로드. 틱톡은 1주 뒤 재업로드.
+- **업로드:** 매일 저녁 9시. 주 5편 기준 월·목 MBTI / 화·금 오행 / 수 지팔지꼰 릴스
+  (첫 2주는 매일 2편씩 운영 중).
+
+## 시리즈
+
+- **MBTI 커플:** 두 유형 커플 하나로 3편 연작 (예: ENTP×ISFJ 1~3편). 처음 본 날 → 갈등 → 화해·찰떡.
+- **오행 커플:** 나무·불·흙·쇠·물 조합 한 편씩 (16화까지). 같은 기운끼리(불×불, 물×물) 편도 있음.
+  크리스마스 같은 시즌 특집을 넣음.
+- **지팔지꼰:** 여러 유형을 5초씩 몽타주하는 릴스 (수요일 슬롯).
+- **팔자 커플 (새 포맷):** 도화 × 역마처럼 신살 조합. 제목·라벨에는 '살'을 빼고 자막에서만 뜻 설명.
+- **캐러셀:** "MBTI별 서운할 때 티 내는 법" 같은 6장짜리 정보형.
 
 ## What I sound like
 
-- **Three of my own reels or captions that sound most like me:** (paste them)
-- **On camera I am:** (fast and loud / dry / calm / funny / deadpan)
-- **Words I actually use:**
-- **Words I would never say out loud:**
-- **Do I swear:** (yes / mild / no)
-- **Emoji in captions:** (never / one, rarely / freely)
-- **Face on camera:** (always / sometimes / faceless)
-- **Voiceover or to-camera:**
-- **Pace:** (words per minute, if you have timed yourself reading a script.
-  `beats.py --wpm` uses this. Most people are between 150 and 200.)
+- **화면:** 얼굴 없음. 블록 캐릭터 상황극 + 큰 자막. 카톡 화면, 일정표 같은 소품 컷을 씀.
+- **목소리:** 대사와 자막 위주. 내레이션 보이스오버 여부는 (미기재).
+- **말투:** 친근한 해요체. 단정하지 않고 "~래요", "~하는 편이고요"로 전해 들은 듯 부드럽게.
+  상황극 대사는 반말·존댓말 섞인 실제 커플 대화체.
+- **훅 형식:** 물음표로 끝나는 한 줄. 유형을 정해 두고 고름:
+  위기형("INFP가 절대 만나면 안 되는 유형?"), 궁금증형("ISTJ 여행 계획표 속 수상한 빈칸의 정체는?"),
+  공감형("100일에 '그냥 밥 먹자', 이거 서운한 거 맞죠?"), 퀴즈형, 비교형, 점수형, 방법형.
+- **훅에 자주 들어가는 것:** 구체적인 숫자(카톡 10개·답장 1개, 별점 2.9, 약속 4개, 목표 20개),
+  "절대", "최악", 성별+유형("ESTJ 남친", "물 여자").
+- **이모지:** 캡션에서 섹션 머리표로만 씀 (🔥💧🩺💗🤝✔️💬📌). 본문 문장 안에는 거의 안 씀.
+- **욕설:** 안 씀.
+- **속도:** 30초 안팎 릴스, 장면당 4~6초.
 
-## My positions
+### 캡션 틀 (실제 캡션에서 뽑음)
 
-Three to five things I believe that some of my audience does not. These are
-where the good reels come from.
+```
+{상황 한 줄} · {시리즈명 N편/화}
 
-1.
-2.
-3.
+{이모지} A가 ~하는 이유
+(유형/기운의 성향 3줄, "~래요" "~하는 편이고요")
+
+{이모지} B가 ~하는 이유
+(3줄)
+
+🤝 둘이 맞춰 가려면
+✔️ {구체적 행동 하나}
+✔️ {구체적 행동 하나}
+
+💬 {시청자 경험을 묻는 질문}
+
+📌 팔로우하면 매일 새로운 커플 이야기를 만나볼 수 있어요!
+```
+
+- **고정 댓글:** "A vs B, 어느 쪽이 좋아요?" 양자택일 질문.
+- **해시태그:** `#찰떡커플` + 유형 2개 또는 `#오행궁합 #사주궁합` + 상황 태그 1개. 총 4~5개.
+- **유튜브 제목:** `{훅 변형} | MBTI 커플 #mbti` / `{훅 변형} | 오행 궁합 #사주`
+
+### 내 말투 샘플
+
+> 문제가 생기면 빨리 해결해 주는 게 사랑이라고 생각하는 타입이래요.
+> 위로의 말보다 할 일 목록이 먼저 떠오르는 편이고요.
+> 대신 말보다 행동이 훨씬 빠르대요.
+
+> 물은 '깊이'와 '고요함'을 뜻하는 기운이래요.
+> 자극이 많은 곳보다 잔잔한 분위기에서 마음이 열리는 편이고요.
+> 크기보다 진심이 느껴지는 순간을 오래 기억한대요.
+
+## My positions (고정 원칙)
+
+1. 최악의 궁합은 없다. 위기로 열고 반드시 찰떡으로 끝낸다.
+2. 나쁘게 말하는 대상은 사람(유형)이 아니라 조합과 상황이다.
+3. 주의보는 "만나지 마"가 아니라 "이것만 알면 찰떡"이다. 해제법으로 끝낸다.
+4. 답장 속도 말고 진심 속도. 사랑 표현 방식이 다를 뿐이다.
 
 ## Off limits
 
-- **Topics I do not post about:**
-- **Clients, numbers or names I cannot say publicly:**
-- **Claims I am not allowed to make:** (regulated industry, employer policy, NDA)
+- 특정 MBTI 유형이나 오행 기운을 나쁜 사람으로 단정하기.
+- 사주·궁합을 사실처럼 단언하기. 성향 설명은 "~래요", "~하는 편"으로 전한다.
+- 도화살·역마살 같은 '살'을 제목·라벨에 쓰기 (자막 설명에서만).
+- (그 밖의 금지 주제: 미기재)
 
 ## Proof I can use
 
-Real numbers, outcomes and stories I am happy to put my name on. The skills will
-never invent one, so if this section is empty, every draft comes back with
-`{{your number}}` in it.
-
--
--
--
+- 성과 수치는 아직 노션 '업로드 관리'의 인스타 조회수·공유·저장, 유튜브 조회수·구독 증가 칸이
+  비어 있어 쓸 수 없음. 일요일 기록이 쌓이면 여기에 옮긴다.
+- 메모상 "오행 반응이 좋아서 우선순위 높임" (11/23) - 정량 수치 없음.
 
 ## The ask
 
-- **My keyword CTA, if I use one:** (one word, sayable, no spaces)
-- **What the keyword sends them:**
-- **Where my link goes:**
+- **기본 CTA:** 팔로우 ("팔로우하면 매일 새로운 커플 이야기")
+- **댓글 유도:** 고정 댓글의 양자택일 질문, "내 애인은 몇 번? 유형 써주면 다음 편에 넣어줄게",
+  "나는 무슨 팔자? 댓글로"
+- **스토리:** 업로드 후 스토리 공유 + 투표 스티커
+- **링크:** (미기재)
+- **키워드 DM CTA:** 아직 안 씀
